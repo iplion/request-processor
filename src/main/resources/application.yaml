@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: request-processor
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/postgres?currentSchema=request_processor
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show_sql: false
+    properties.hibernate.format_sql: true
+    open-in-view: false
+
+  liquibase:
+    change-log: classpath:db/changelog/changelog-master.xml
+    default-schema: request_processor
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+    properties:
+      retry.backoff.ms: 1000
+    topic:
+      sms: sms-events
+      email: email-events
+      push: push-events
+      telegram: telegram-events
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  show-actuator: false
+  packages-to-scan: com.iplion.requestprocessor.controller
+  group-configs:
+    - group: notifications
+      paths-to-match: /api/v1/notifications/**
+      packages-to-scan: com.iplion.requestprocessor.controller
+
+outbox:
+  batch-size: 50
+  delay-ms: 1000
